@@ -1,17 +1,23 @@
+package Task3;
+
 public class Locker {
-    private final int number;
-    private final int size;
+    private static final int MIN_SIZE = 1;
+    private static final int MAX_SIZE = 100;
+
+    private int number;
+    private int size;
     private Student owner;
 
     public Locker(int number, int size) {
         if (number < 1) {
             throw new IllegalArgumentException("a locker number must be positive");
         }
-        if (!Volume.isValid(size)) {
+        if (size < MIN_SIZE || size > MAX_SIZE) {
             throw new IllegalArgumentException("a locker size must be 1-100");
         }
         this.number = number;
         this.size = size;
+        this.owner = null;
     }
 
     public boolean isFree() {
@@ -25,24 +31,19 @@ public class Locker {
         if (!isFree()) {
             throw new IllegalStateException("locker " + number + " is occupied");
         }
-        if (student.getLocker() != null) {
-            throw new IllegalStateException(student.getName() + " already has a locker");
-        }
         if (student.getBagSize() > size) {
-            throw new IllegalArgumentException("the bag does not fit locker " + number);
+            throw new IllegalArgumentException("the bag does not fit into locker " + number);
         }
         owner = student;
-        student.setLocker(this);
     }
 
     public Student take() {
         if (isFree()) {
             throw new IllegalStateException("locker " + number + " is already free");
         }
-        Student student = owner;
+        Student result = owner;
         owner = null;
-        student.setLocker(null);
-        return student;
+        return result;
     }
 
     public int getEmptySpace() {
@@ -64,13 +65,13 @@ public class Locker {
         return owner;
     }
 
-    public String describe(boolean showEmpty) {
+    public String describe(boolean withEmpty) {
         String text = "Locker " + number + " (" + size + " l): ";
         if (isFree()) {
             return text + "free";
         }
         text += owner.getName() + ", bag " + owner.getBagSize() + " l";
-        if (showEmpty) {
+        if (withEmpty) {
             text += ", empty " + getEmptySpace() + " l";
         }
         return text;
